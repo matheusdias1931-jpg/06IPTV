@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Meu IPTV</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+:root{--bg:#0d0d10;--card:#1b1b21;--red:#e50914;--tx:#f2f2f2;--mu:#9a9aa5}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif;padding-bottom:40px}
+button,input{font:inherit;color:inherit}
+#login{display:flex;flex-direction:column;gap:12px;max-width:360px;margin:20vh auto;padding:20px}
+#login h1{color:var(--red);font-size:34px;letter-spacing:-1px}
+input{background:var(--card);border:1px solid #333;border-radius:6px;padding:13px;width:100%}
+.btn{background:var(--red);border:0;border-radius:6px;padding:13px;font-weight:700}
+#err{color:#ff7b7b;min-height:18px}
+header{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(#000d,#0000)}
+header b{color:var(--red);font-size:20px}
+nav{display:flex;gap:4px;flex:1}
+nav button{background:0;border:0;padding:8px 10px;color:var(--mu);border-radius:20px}
+nav .on{color:#fff;background:#fff2}
+#q{max-width:130px;border-radius:20px;padding:8px 12px}
+#hero{height:46vh;background:#222 center/cover;position:relative;display:flex;align-items:flex-end;margin-top:-52px}
+#hero:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,var(--bg))}
+#hero div{position:relative;z-index:1;padding:16px}
+#hero h2{font-size:26px;margin-bottom:10px;max-width:80%}
+#hero .btn{background:#fff;color:#000;margin-right:8px;padding:10px 22px}
+h3{margin:18px 14px 8px;font-size:17px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
+.c{flex:0 0 112px;aspect-ratio:2/3;background:var(--card) center/cover;border-radius:6px;position:relative;overflow:hidden}
+.live .c{aspect-ratio:16/10;flex-basis:140px;background-size:contain;background-repeat:no-repeat}
+.c span{position:absolute;bottom:0;left:0;right:0;padding:18px 6px 5px;font-size:11px;background:linear-gradient(#0000,#000d)}
+.c i{position:absolute;top:2px;right:2px;font-style:normal;font-size:20px;padding:2px 5px}
+#sheet{position:fixed;inset:0;z-index:20;background:#000d;display:none;overflow:auto}
+#sheet>div{background:var(--card);margin:8vh auto;max-width:520px;border-radius:10px;padding:16px;width:92%}
+.ep{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #fff1}
+#pl{position:fixed;inset:0;z-index:30;background:#000;display:none}
+#pl video{width:100%;height:100%}
+#bar{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;transition:opacity .3s}
+#bar button{background:#000a;border:1px solid #fff4;border-radius:20px;padding:8px 12px}
+</style></head><body>
+<form id="login" onsubmit="return go(event)"><h1>MEU IPTV</h1><input id="h" placeholder="Site (ex: http://servidor.com:8080)" autocapitalize=off><input id="u" placeholder="Usuário" autocapitalize=off><input id="p" type="password" placeholder="Senha"><button class="btn">Entrar</button><div id="err"></div></form>
+<div id="app" hidden><header><b>N</b><nav id="nav"></nav><input id="q" type="search" placeholder="Buscar"></header><div id="hero"></div><div id="rows"></div></div>
+<div id="sheet" onclick="if(event.target==this)this.style.display='none'"><div id="sc"></div></div>
+<div id="pl"><video id="v" controls autoplay playsinline></video><div id="bar"></div></div>
+<script>
+const $=id=>document.getElementById(id),L=localStorage;
+let S=JSON.parse(L.s||"null"),tab="vod",data={},fav=JSON.parse(L.f||"[]"),pos=JSON.parse(L.p||"{}"),cur=null,hls,SK=+L.sk||85;
+const api=async a=>{const r=await fetch(`${S.h}/player_api.php?username=${S.u}&password=${S.p}&action=${a}`);return r.json()};
+async function go(e){e.preventDefault();let h=$("h").value.trim().replace(/\/+$/,"");if(!/^https?:/.test(h))h="http://"+h;S={h,u:$("u").value.trim(),p:$("p").value};$("err").textContent="Conectando...";try{const r=await fetch(`${h}/player_api.php?username=${S.u}&password=${S.p}`);const j=await r.json();if(!j.user_info||j.user_info.auth==0)throw 0;L.s=JSON.stringify(S);start()}catch(x){$("err").textContent="Não conectou. Confira site, usuário e senha."}return false}
+function start(){$("login").hidden=true;$("app").hidden=false;$("nav").innerHTML=[["vod","Filmes"],["series","Séries"],["live","Ao vivo"],["fav","Minha lista"],["out","Sair"]].map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("");$("nav").onclick=e=>{const t=e.target.dataset.t;if(t=="out"){L.removeItem("s");location.reload()}else if(t)show(t)};show("vod")}
+const kind={vod:["get_vod_categories","get_vod_streams"],series:["get_series_categories","get_series"],live:["get_live_categories","get_live_streams"]};
+async function load(t){if(data[t])return data[t];const[c,s]=await Promise.all([api(kind[t][0]),api(kind[t][1])]);return data[t]={c,s}}
+const img=i=>i.stream_icon||i.cover||"",nm=i=>i.name||i.title||"",id=i=>i.stream_id||i.series_id,key=i=>tab+id(i);
+const card=i=>`<div class="c" data-k="${key(i)}" style="background-image:url('${img(i)}')"><i data-f="${key(i)}">${fav.includes(key(i))?"★":"☆"}</i><span>${nm(i)}</span></div>`;
+async function show(t){tab=t;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));$("rows").className=t=="live"?"live":"";$("rows").innerHTML="<h3>Carregando...</h3>";let html="",all=[];
+if(t=="fav"){for(const k of["vod","series","live"])if(fav.some(f=>f.startsWith(k))){tab=k;const d=await load(k);all.push(...d.s.filter(i=>fav.includes(k+id(i))))}tab="fav";html=all.length?`<div class="row" style="flex-wrap:wrap;overflow:visible">${all.map(i=>card2(i)).join("")}</div>`:"<h3>Toque na ☆ de um título para salvar aqui.</h3>"}
+else{const d=await load(t);const cont=Object.keys(pos).filter(k=>k.startsWith(t)&&pos[k].t>30&&pos[k].t<pos[k].d*.95).map(k=>d.s.find(i=>key(i)==k)).filter(Boolean);all=d.s;if(cont.length)html+=`<h3>Continuar assistindo</h3><div class="row">${cont.map(card).join("")}</div>`;
+const by={};d.s.forEach(i=>(by[i.category_id]=by[i.category_id]||[]).push(i));html+=d.c.filter(c=>by[c.category_id]).slice(0,40).map(c=>`<h3>${c.category_name}</h3><div class="row">${by[c.category_id].slice(0,25).map(card).join("")}</div>`).join("");
+const h=d.s.filter(i=>img(i))[Math.random()*Math.min(d.s.length,60)|0];if(h){$("hero").style.backgroundImage=`url('${img(h)}')`;$("hero").innerHTML=`<div><h2>${nm(h)}</h2><button class="btn" onclick="open2('${key(h)}')">▶ Assistir</button></div>`}}
+$("hero").style.display=t=="fav"?"none":"flex";$("rows").innerHTML=html;$("rows").dataset.all=1;window.ALL=all}
+const card2=i=>card(i).replace('class="c"','class="c" style="margin:4px;width:30%;flex:none"');
+function find(k){const t=k.match(/^(vod|series|live)/)[0];return[t,(data[t]?.s||[]).find(i=>t+id(i)==k)]}
+function open2(k){const[t,i]=find(k);if(!i)return;if(t=="series")return seriesSheet(i);play(k,t=="live"?`${S.h}/live/${S.u}/${S.p}/${i.stream_id}.m3u8`:`${S.h}/movie/${S.u}/${S.p}/${i.stream_id}.${i.container_extension||"mp4"}`,nm(i),t=="live")}
+async function seriesSheet(i){$("sheet").style.display="block";$("sc").innerHTML="Carregando...";const d=await api("get_series_info&series_id="+i.series_id);let h=`<h2>${nm(i)}</h2><p style="color:var(--mu);margin:8px 0">${d.info?.plot||""}</p>`;for(const s in d.episodes)h+=`<h3 style="margin:14px 0 4px">Temporada ${s}</h3>`+d.episodes[s].map(e=>`<div class="ep" data-e="${e.id}" data-x="${e.container_extension}" data-n="${nm(i)} T${s}E${e.episode_num}" data-s="${s}">${e.episode_num}. ${e.title||""}<span>▶</span></div>`).join("");$("sc").innerHTML=h;window.EPS=Object.values(d.episodes).flat();$("sc").onclick=e=>{const x=e.target.closest(".ep");if(!x)return;$("sheet").style.display="none";playEp(x.dataset.e,x.dataset.x,x.dataset.n)}}
+function playEp(e,x,n){play("ep"+e,`${S.h}/series/${S.u}/${S.p}/${e}.${x}`,n,false,e)}
+function play(k,url,title,live,ep){cur={k,ep};$("pl").style.display="block";const v=$("v");if(hls){hls.destroy();hls=null}
+if(/\.m3u8/.test(url)&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(url);hls.attachMedia(v)}else v.src=url;
+const p=pos[k];if(p&&!live)v.addEventListener("loadedmetadata",()=>v.currentTime=p.t,{once:true});
+$("bar").innerHTML=`<button onclick="closeP()">✕ Fechar</button>`+(live?"":`<button onclick="sk(-10)">⏪ 10s</button><button onclick="sk(10)">10s ⏩</button><button onclick="sk(SK)">Pular abertura</button><button id="sp" onclick="spd()">1x</button>`)+(ep?`<button onclick="nextEp()">Próximo ▶|</button>`:"");v.playbackRate=1;v.play();(v.requestFullscreen||(()=>0)).call($("pl")).catch?.(()=>0)}
+const sk=n=>$("v").currentTime+=n;
+function spd(){const v=$("v"),r=[1,1.25,1.5,2,.75],n=r[(r.indexOf(v.playbackRate)+1)%5];v.playbackRate=n;$("sp").textContent=n+"x"}
+function nextEp(){const E=window.EPS||[],i=E.findIndex(e=>"ep"+e.id==cur.k);if(E[i+1])playEp(E[i+1].id,E[i+1].container_extension,"Episódio "+E[i+1].episode_num)}
+function closeP(){const v=$("v");v.pause();if(hls){hls.destroy();hls=null}v.removeAttribute("src");v.load();$("pl").style.display="none";document.fullscreenElement&&document.exitFullscreen()}
+$("v").ontimeupdate=e=>{if(cur&&e.target.duration>60&&!cur.k.startsWith("live")){pos[cur.k]={t:e.target.currentTime,d:e.target.duration};if(Date.now()%5<1)L.p=JSON.stringify(pos)}};
+$("v").onended=()=>cur?.ep&&nextEp();$("v").onpause=()=>L.p=JSON.stringify(pos);
+document.addEventListener("click",e=>{const f=e.target.dataset.f;if(f){e.stopPropagation();fav=fav.includes(f)?fav.filter(x=>x!=f):[...fav,f];L.f=JSON.stringify(fav);e.target.textContent=fav.includes(f)?"★":"☆";return}const c=e.target.closest(".c");if(c)open2(c.dataset.k)});
+$("q").oninput=e=>{const s=e.target.value.toLowerCase();if(s.length<2){show(tab);return}const r=(window.ALL||[]).filter(i=>nm(i).toLowerCase().includes(s)).slice(0,60);$("hero").style.display="none";$("rows").innerHTML=`<div class="row" style="flex-wrap:wrap;overflow:visible">${r.map(card2).join("")}</div>`};
+if(S)start().catch?.(0);
+</script></body></html>
