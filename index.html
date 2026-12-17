@@ -171,11 +171,11 @@ const p=pos[k],rs=p&&!live&&p.t>20&&p.t<p.d*.95;
 $("ld").hidden=false;$("ld").firstElementChild.style.backgroundImage=im?`url('${im}')`:"";$("lt").textContent=title;$("lt2").textContent=rs?"Retomando de "+fm(p.t):"";$("rt2").hidden=true;clearTimeout(rT);rT=setTimeout(()=>$("rt2").hidden=false,9000);
 document.querySelectorAll(".vk").forEach(b=>b.hidden=live);$("sks").hidden=$("sps").hidden=live;$("sb").hidden=live;document.querySelector(".tm").hidden=live;$("pv").style.visibility=$("nt").style.visibility=(live||ep)?"visible":"hidden";
 v.preload="auto";const nat=!!v.canPlayType("application/vnd.apple.mpegurl"),hs2=!!(window.Hls&&Hls.isSupported());LQ=[];clearTimeout(sT3);
-if(/\.m3u8/.test(url)){if(nat&&hs2)LQ.push({u:url,m:"h"});if(live)LQ.push({u:url.replace(/\.m3u8$/,".ts"),m:"n"});load(url,nat?"n":"h")}else load(url,"n");
+if(/\.m3u8/.test(url)){if(nat&&hs2)LQ.push({u:url,m:"h"});if(live)LQ.push({u:url.replace(/\.m3u8$/,".ts"),m:"n"});pl2(url,nat?"n":"h")}else pl2(url,"n");
 if(live)sT3=setTimeout(function f(){if(!$("ld").hidden&&nextTry())sT3=setTimeout(f,8000)},8000);
 if(rs)v.addEventListener("loadedmetadata",()=>v.currentTime=p.t,{once:true});v.playbackRate=1;$("sps").textContent="1x";try{$("pl").requestFullscreen&&$("pl").requestFullscreen().then(()=>screen.orientation.lock("landscape")).catch(()=>0)}catch(e){}hide()}
-function load(u,m){if(hls){hls.destroy();hls=null}if(m=="h"&&window.Hls&&Hls.isSupported()){hls=new Hls({startLevel:0,maxBufferLength:12,backBufferLength:30,capLevelToPlayerSize:true,enableWorker:true,fragLoadingMaxRetry:3,levelLoadingMaxRetry:2,manifestLoadingMaxRetry:2});hls.on(Hls.Events.ERROR,(e,d)=>d.fatal&&perr());hls.loadSource(u);hls.attachMedia(v)}else{v.removeAttribute("src");v.src=u}v.play().catch(()=>0)}
-function nextTry(){if(!LQ.length)return false;const a=LQ.shift();$("lt2").textContent="Tentando outro formato...";load(a.u,a.m);return true}
+function pl2(u,m){if(hls){hls.destroy();hls=null}if(m=="h"&&window.Hls&&Hls.isSupported()){hls=new Hls({startLevel:0,maxBufferLength:12,backBufferLength:30,capLevelToPlayerSize:true,enableWorker:true,fragLoadingMaxRetry:3,levelLoadingMaxRetry:2,manifestLoadingMaxRetry:2});hls.on(Hls.Events.ERROR,(e,d)=>d.fatal&&perr());hls.loadSource(u);hls.attachMedia(v)}else{v.removeAttribute("src");v.src=u}v.play().catch(()=>0)}
+function nextTry(){if(!LQ.length)return false;const a=LQ.shift();$("lt2").textContent="Tentando outro formato...";pl2(a.u,a.m);return true}
 function perr(){if(cur&&cur.live&&nextTry())return;$("ld").hidden=true;clearTimeout(rT);$("er2").innerHTML="Não foi possível reproduzir.<br><br><button class='btn' onclick='retry()'>Tentar novamente</button>";$("ov").classList.remove("h")}
 function retry(){LA&&play(...LA)}
 async function loadEps(sid){const d=await api("get_series_info&series_id="+sid),ss=Object.keys(d.episodes||{});EPS=[].concat(...ss.map(s=>d.episodes[s].map(e=>({...e,s}))))}
