@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Meu IPTV</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MTIptv</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <style>
 :root{--bg:#0a0a0d;--sf:#17171c;--red:#e50914;--mu:#9b9ba6;--sa:env(safe-area-inset-top,0px)}
@@ -21,7 +21,7 @@ input{user-select:text}
 .pr small{display:block;margin-top:8px;color:var(--mu)}
 .av u{position:absolute;inset:0;border-radius:14px;background:#000a;display:grid;place-items:center;font-size:26px;text-decoration:none}
 #hd{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:center;gap:12px;padding:calc(10px + var(--sa)) 16px 30px;background:linear-gradient(#000c,#0000)}
-#hd b{color:var(--red);font-size:26px;letter-spacing:-1px;flex:1}
+#hd b{color:var(--red);font-size:23px;font-weight:800;letter-spacing:-1px;flex:1;animation:gl 3s infinite}
 #hd button{font-size:21px}
 #hd .av{width:32px;height:32px;font-size:15px;border-radius:7px}
 #q{display:none;flex:3;background:#fff2;border-radius:20px;padding:8px 14px}
@@ -88,10 +88,34 @@ h3{margin:22px 16px 10px;font-size:17px}
 #rt2{position:relative;z-index:4;margin-top:14px}
 #er2{z-index:3}
 .ct{display:flex;align-items:center;gap:12px;padding:10px 16px}.ct .th{flex:0 0 132px;aspect-ratio:16/10;border-radius:8px;background:#222 center/cover;position:relative;overflow:hidden}.ct .th i{position:absolute;left:0;bottom:0;height:3px;background:var(--red)}.ct .ci{flex:1;min-width:0}.ct b{display:block;margin-bottom:4px}.ct small{color:var(--mu)}.ct button{font-size:20px;padding:10px;color:var(--mu)}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.14)}}
+@keyframes shm{to{background-position:-200% 0}}
+@keyframes gl{0%,100%{text-shadow:0 0 14px #e5091455}50%{text-shadow:0 0 30px #e50914d0}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}100%{transform:none;opacity:1}}
+@keyframes bar{to{transform:scaleX(1)}}
+#lg h1{animation:gl 2.4s infinite}
+#lg>*{animation:up .6s both}#lg>:nth-child(2){animation-delay:.1s}#lg>:nth-child(3){animation-delay:.18s}#lg>:nth-child(4){animation-delay:.26s}#lg>:nth-child(5){animation-delay:.34s}
+.pr{animation:pop .5s both}.pr:nth-child(2){animation-delay:.08s}.pr:nth-child(3){animation-delay:.16s}.pr:nth-child(4){animation-delay:.24s}.pr:nth-child(5){animation-delay:.32s}
+#sp{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 45%,#2a0508,#000 65%);display:flex;align-items:center;justify-content:center;transition:opacity .6s}
+#sp b{display:flex;font-size:56px;font-weight:900;letter-spacing:-2px;color:var(--red);animation:gl 1.6s infinite}
+#sp b span{display:inline-block;opacity:0;animation:pop .6s forwards}
+#sp i{position:absolute;top:56%;left:18%;right:18%;height:3px;background:linear-gradient(90deg,#0000,var(--red),#0000);transform:scaleX(0);animation:bar 1.4s .4s forwards}
+#sp small{position:absolute;top:61%;color:#aaa;opacity:0;animation:up .8s 1s forwards}
+#hero{overflow:hidden}
+#hero>div{transition:opacity .35s}#hero.fo>div{opacity:0}
+#hero>.hb{position:absolute;inset:0;padding:0;z-index:0;background:center/cover;animation:kb 14s ease-out both}
+.hc h2{animation:up .7s both}.hc>div{animation:up .7s .12s both}
+.dots{display:flex;gap:6px;margin-top:16px}.dots u{width:6px;height:6px;border-radius:3px;background:#fff5;transition:.4s}.dots u.on{width:22px;background:#fff}
+#rows>*{animation:up .55s both}
+.c{transition:transform .2s}.c:active{transform:scale(.94)}
+.sk{background:linear-gradient(90deg,#1b1b21 25%,#2c2c36 50%,#1b1b21 75%)!important;background-size:200% 100%!important;animation:shm 1.3s infinite linear!important}
+#nv button{transition:color .25s}#nv .on em{animation:pop .4s}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
 </style></head><body>
-<form id="lg" hidden onsubmit="return go(event)"><h1>MEU IPTV</h1><input id="h" placeholder="Site (ex: http://servidor.com:8080)" autocapitalize=off><input id="u" placeholder="Usuário" autocapitalize=off><input id="p" type="password" placeholder="Senha"><button class="btn">Entrar</button><div id="er"></div></form>
+<form id="lg" hidden onsubmit="return go(event)"><h1>MTIPTV</h1><input id="h" placeholder="Site (ex: http://servidor.com:8080)" autocapitalize=off><input id="u" placeholder="Usuário" autocapitalize=off><input id="p" type="password" placeholder="Senha"><button class="btn">Entrar</button><div id="er"></div></form>
 <div id="pf" hidden><h2>Quem está assistindo?</h2><div id="pg"></div><button class="btn g" onclick="edit=!edit;profs()">Editar perfis</button></div>
-<div id="app" hidden><div id="hd"><b id="lo">N</b><input id="q" type="search" placeholder="Buscar" oninput="srch(this.value)"><button onclick="tq()">🔍</button><div id="me" onclick="stg()"></div></div><div id="hero"></div><div id="rows"></div>
+<div id="app" hidden><div id="hd"><b id="lo">MTIPTV</b><input id="q" type="search" placeholder="Buscar" oninput="srch(this.value)"><button onclick="tq()">🔍</button><div id="me" onclick="stg()"></div></div><div id="hero"></div><div id="rows"></div>
 <nav id="nv"></nav></div>
 <div id="sh" class="sh" hidden onclick="if(event.target==this)back()"><div id="sc"></div></div>
 <div id="pl" hidden><video id="v" playsinline preload="auto"></video><div id="ld"><div class="bg"></div><div class="rg"></div><div id="lt"></div><div id="lt2"></div><button id="rt2" class="btn" hidden onclick="retry()">Tentar novamente</button></div><div id="ts"></div><div id="sp2" hidden></div><div id="er2"></div>
@@ -99,9 +123,10 @@ h3{margin:22px 16px 10px;font-size:17px}
 <div class="md"><button id="pv" class="sd" onclick="nav(-1)">‹<small>Anterior</small></button><div class="cg"><button class="vk" onclick="sk(-10)">-10</button><button id="pp" onclick="tg()">⏸</button><button class="vk" onclick="sk(10)">+10</button></div><button id="nt" class="sd" onclick="nav(1)">›<small>Próximo</small></button></div>
 <div><div id="sb"><i id="tr" style="left:0"></i><i id="bf" style="left:0;width:0"></i><i id="pg2" style="left:0;width:0"></i><b id="kn" style="left:0"></b></div><div class="tm"><span id="ct">0:00</span><span id="du">0:00</span></div>
 <div class="bt"><button id="sks" onclick="sk(SK)">Pular abertura</button><button id="sps" onclick="spd()">1x</button><button onclick="ar()">Preencher</button><button onclick="pip()">PiP</button></div></div></div><div id="tz"><div></div><div style="pointer-events:none;flex:0 0 200px"></div><div></div></div></div>
+<div id="sp" hidden></div>
 <script>
 const $=i=>document.getElementById(i),L=localStorage,J=(k,d)=>{try{return JSON.parse(L[k])??d}catch(e){return d}};
-let cSr="",cImg="",dirty=0,rT,LA,tabL=false;const LY=[];function pushL(f){LY.push(f);history.pushState({l:LY.length},"")}window.addEventListener("popstate",()=>{const f=LY.pop();f&&f()});const back=()=>history.back();
+let cSr="",cImg="",dirty=0,rT,LA,tabL=false,hT2,HL=[],HI=0,sT;const LY=[];function pushL(f){LY.push(f);history.pushState({l:LY.length},"")}window.addEventListener("popstate",()=>{const f=LY.pop();f&&f()});const back=()=>history.back();
 function openSh(){if($("sh").hidden){$("sh").hidden=false;pushL(()=>{$("sh").hidden=true;if(dirty){dirty=0;show(tab)}})}}
 let A=J("acc",null),PR=J("pr",[]),me=null,tab="vod",D={},fav=[],pos={},SK=+L.sk||85,hls,cur=null,edit=false,EPS=[],CO=["#e50914","#2d9cdb","#27ae60","#f2994a","#9b51e0"];
 const sv=()=>{L.pr=JSON.stringify(PR);if(me){L["f"+me.id]=JSON.stringify(fav);L["p"+me.id]=JSON.stringify(pos)}};
@@ -112,19 +137,21 @@ async function go(e){e.preventDefault();let h=$("h").value.trim().replace(/\/+$/
 function boot(){if(!A)return scr("lg");if(!PR.length){PR=[{id:Date.now(),n:"Perfil 1",c:0}];sv()}PR.length==1?enter(PR[0]):(profs(),scr("pf"))}
 function profs(){scr("pf");$("pg").innerHTML=PR.map(p=>`<div class="pr" data-i="${p.id}"><div class="av" style="background:${CO[p.c%5]}">${p.n[0].toUpperCase()}${edit?"<u>✎</u>":""}</div><small>${p.n}</small></div>`).join("")+(PR.length<5?`<div class="pr" data-i="new"><div class="av" style="background:#fff2">+</div><small>Novo</small></div>`:"");
 $("pg").onclick=e=>{const x=e.target.closest(".pr");if(!x)return;const i=x.dataset.i;if(i=="new"){const n=prompt("Nome do perfil:");if(n&&n.trim()){PR.push({id:Date.now(),n:n.trim().slice(0,12),c:PR.length});sv();profs()}return}const p=PR.find(q=>q.id==i);if(!edit)return enter(p);const n=prompt("Novo nome (deixe vazio para excluir):",p.n);if(n===null)return;if(!n.trim()){if(PR.length>1&&confirm("Excluir "+p.n+"?")){PR=PR.filter(q=>q!=p);sv()}}else p.n=n.trim().slice(0,12);sv();profs()}}
-function enter(p){me=p;fav=J("f"+p.id,[]);pos=J("p"+p.id,{});D={};$("me").innerHTML=`<div class="av" style="background:${CO[p.c%5]}">${p.n[0].toUpperCase()}</div>`;$("nv").innerHTML=[["vod","🎬","Filmes"],["series","📺","Séries"],["live","📡","Ao vivo"],["cont","🕘","Continuar"],["fav","⭐","Minha lista"]].map(t=>`<button data-t="${t[0]}"><em>${t[1]}</em>${t[2]}</button>`).join("");$("nv").onclick=e=>{const b=e.target.closest("button");b&&show(b.dataset.t)};scr("app");show("vod")}
+function enter(p){me=p;fav=J("f"+p.id,[]);pos=J("p"+p.id,{});D={};$("me").innerHTML=`<div class="av" style="background:${CO[p.c%5]}">${p.n[0].toUpperCase()}</div>`;$("nv").innerHTML=[["vod","🎬","Filmes"],["series","📺","Séries"],["live","📡","Ao vivo"],["cont","🕘","Continuar"],["fav","⭐","Minha lista"]].map(t=>`<button data-t="${t[0]}"><em>${t[1]}</em>${t[2]}</button>`).join("");$("nv").onclick=e=>{const b=e.target.closest("button");b&&show(b.dataset.t)};scr("app");splash();show("vod")}
 function stg(){openSh();$("sc").innerHTML=`<div class="st"><h2>${me.n}</h2><label>Pular abertura<select id="sks2" onchange="SK=+this.value;L.sk=SK">${[60,75,85,90,120].map(s=>`<option ${s==SK?"selected":""} value="${s}">${s} segundos</option>`).join("")}</select></label><div class="ac"><button class="btn g" onclick="back();edit=false;profs()">Trocar perfil</button><button class="btn g" onclick="if(confirm('Sair da conta?')){L.removeItem('acc');location.reload()}">Sair da conta</button></div></div>`}
 const KD={vod:["get_vod_categories","get_vod_streams"],series:["get_series_categories","get_series"],live:["get_live_categories","get_live_streams"]};
 async function load(t){if(D[t])return D[t];const[c,s]=await Promise.all([api(KD[t][0]),api(KD[t][1])]);return D[t]={c,s}}
 const img=i=>i.stream_icon||i.cover||"",nm=i=>i.name||i.title||"",id=i=>i.stream_id||i.series_id,K=(t,i)=>t+id(i);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const d=e.target.dataset.b;if(d)e.target.style.backgroundImage=`url('${d}')`;io.unobserve(e.target)}}),{rootMargin:"300px"});
 const card=(t,i)=>{const k=K(t,i),p=pos[k],pc=p&&p.d?Math.min(100,p.t/p.d*100):0;return`<div class="c" data-k="${k}" data-b="${img(i)}"><span>${nm(i)}</span>${pc>2?`<i style="width:${pc}%"></i>`:""}</div>`};
-function mount(){document.querySelectorAll("[data-b]").forEach(c=>io.observe(c))}
-async function show(t){tab=t;if(t!="vod"&&!tabL){tabL=true;pushL(()=>{tabL=false;show("vod")})}$("q").style.display="none";$("q").value="";document.querySelectorAll("#nv button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));$("rows").className=t=="live"?"live":"";$("rows").innerHTML="<h3>Carregando...</h3>";scrollTo(0,0);let h="";
+function mount(){document.querySelectorAll("[data-b]").forEach(c=>io.observe(c));[...$("rows").children].slice(0,10).forEach((e,i)=>e.style.animationDelay=i*.07+"s")}
+function setHero(i){HI=i;const h=$("hero"),[k,n,im]=HL[i];h.classList.add("fo");setTimeout(()=>{h.innerHTML=`<div class="hb" style="background-image:url('${im}')"></div><div class="hc"><h2>${n}</h2><div><button class="btn w" onclick="det('${k}')">▶ Assistir</button><button class="btn g" onclick="det('${k}')">Detalhes</button></div><div class="dots">${HL.map((_,j)=>`<u class="${j==i?"on":""}"></u>`).join("")}</div></div>`;h.classList.remove("fo")},h.innerHTML?350:0)}
+function splash(){const e=$("sp");e.hidden=false;e.style.opacity=1;e.innerHTML="<i></i><b>"+"MTIPTV".split("").map((c,i)=>`<span style="animation-delay:${.1+i*.09}s">${c}</span>`).join("")+"</b><small>Seu cinema, onde você estiver</small>";const end=()=>{e.style.opacity=0;setTimeout(()=>e.hidden=true,600)};clearTimeout(sT);sT=setTimeout(end,2500);e.onclick=end}
+async function show(t){tab=t;clearInterval(hT2);if(t!="vod"&&!tabL){tabL=true;pushL(()=>{tabL=false;show("vod")})}$("q").style.display="none";$("q").value="";document.querySelectorAll("#nv button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));$("rows").className=t=="live"?"live":"";$("rows").innerHTML='<h3 style="padding-top:70px">&nbsp;</h3>'+'<div class="row">'.concat('<div class="c sk"></div>'.repeat(4),'</div><h3>&nbsp;</h3><div class="row">','<div class="c sk"></div>'.repeat(4),'</div>');scrollTo(0,0);let h="";
 if(t=="cont"){$("hero").hidden=true;const it=Object.entries(pos).filter(([k,p])=>p.u&&p.t>20&&p.t<p.d*.95).sort((a,b)=>(b[1].a||0)-(a[1].a||0));$("rows").innerHTML='<h3 style="padding-top:70px">Continuar assistindo</h3>'+(it.length?it.map(([k,p])=>`<div class="ct" data-r="${k}"><div class="th" data-b="${p.g||""}"><i style="width:${p.t/p.d*100}%"></i></div><div class="ci"><b>${p.n}</b><small>Parou em ${fm(p.t)} · faltam ${fm(p.d-p.t)}</small></div><button data-x="${k}">✕</button></div>`).join(""):'<h3 style="color:var(--mu);font-weight:400">Nada em andamento. Comece um filme ou episódio e ele aparece aqui.</h3>');return mount()}
 if(t=="fav"){$("hero").hidden=true;const it=[];for(const k of["vod","series","live"])if(fav.some(f=>f.startsWith(k))){const d=await load(k);d.s.forEach(i=>fav.includes(K(k,i))&&it.push(card(k,i)))}$("rows").innerHTML=`<h3 style="padding-top:${70}px">Minha lista</h3>`+(it.length?`<div class="grid">${it.join("")}</div>`:`<h3 style="color:var(--mu);font-weight:400">Nada aqui ainda. Abra um título e toque em "Minha lista".</h3>`);return mount()}
 try{const d=await load(t);const ct=Object.keys(pos).filter(k=>k.startsWith(t)&&pos[k].d&&pos[k].t>30&&pos[k].t<pos[k].d*.95).map(k=>d.s.find(i=>K(t,i)==k)).filter(Boolean);
-const hs=d.s.filter(i=>img(i)).slice(0,40),hi=hs[Math.random()*hs.length|0];$("hero").hidden=t=="live"||!hi;if(hi&&t!="live"){$("hero").style.backgroundImage=`url('${img(hi)}')`;$("hero").innerHTML=`<div><h2>${nm(hi)}</h2><button class="btn w" onclick="det('${K(t,hi)}')">▶ Assistir</button><button class="btn g" onclick="det('${K(t,hi)}')">Detalhes</button></div>`}
+const hs=d.s.filter(i=>img(i)).slice(0,60).sort(()=>Math.random()-.5).slice(0,5);$("hero").hidden=t=="live"||!hs.length;$("hero").innerHTML="";if(hs.length&&t!="live"){HL=hs.map(x=>[K(t,x),nm(x),img(x)]);setHero(0);hT2=setInterval(()=>setHero((HI+1)%HL.length),6500)}
 if(t=="live")h+=`<h3 style="padding-top:${70}px"></h3>`;if(ct.length)h+=`<h3>Continuar assistindo</h3><div class="row">${ct.map(i=>card(t,i)).join("")}</div>`;
 const by={};d.s.forEach(i=>(by[i.category_id]=by[i.category_id]||[]).push(i));h+=d.c.filter(c=>by[c.category_id]).slice(0,40).map(c=>`<h3>${c.category_name}</h3><div class="row">${by[c.category_id].slice(0,25).map(i=>card(t,i)).join("")}</div>`).join("");$("rows").innerHTML=h}catch(e){$("rows").innerHTML='<h3 style="padding-top:80px">Não foi possível carregar. Verifique a internet e tente de novo.</h3>'}mount()}
 function tq(){const q=$("q");q.style.display=q.style.display=="block"?"none":"block";q.focus()}

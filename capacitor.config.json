@@ -1,1 +1,1 @@
-{"appId":"com.meu.iptv","appName":"Meu IPTV","webDir":"www","server":{"androidScheme":"http","cleartext":true},"plugins":{"CapacitorHttp":{"enabled":true}}}
+{"appId":"com.meu.iptv","appName":"MTIptv","webDir":"www","server":{"androidScheme":"http","cleartext":true},"plugins":{"CapacitorHttp":{"enabled":true}}}
