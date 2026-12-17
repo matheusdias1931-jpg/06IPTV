@@ -126,7 +126,7 @@ h3{margin:22px 16px 10px;font-size:17px}
 <div id="sp" hidden></div>
 <script>
 const $=i=>document.getElementById(i),L=localStorage,J=(k,d)=>{try{return JSON.parse(L[k])??d}catch(e){return d}};
-let cSr="",cImg="",dirty=0,rT,LA,tabL=false,hT2,HL=[],HI=0,sT;const LY=[];function pushL(f){LY.push(f);history.pushState({l:LY.length},"")}window.addEventListener("popstate",()=>{const f=LY.pop();f&&f()});const back=()=>history.back();
+let cSr="",cImg="",dirty=0,rT,LA,tabL=false,hT2,HL=[],HI=0,sT,sT3,LQ=[];const LY=[];function pushL(f){LY.push(f);history.pushState({l:LY.length},"")}window.addEventListener("popstate",()=>{const f=LY.pop();f&&f()});const back=()=>history.back();
 function openSh(){if($("sh").hidden){$("sh").hidden=false;pushL(()=>{$("sh").hidden=true;if(dirty){dirty=0;show(tab)}})}}
 let A=J("acc",null),PR=J("pr",[]),me=null,tab="vod",D={},fav=[],pos={},SK=+L.sk||85,hls,cur=null,edit=false,EPS=[],CO=["#e50914","#2d9cdb","#27ae60","#f2994a","#9b51e0"];
 const sv=()=>{L.pr=JSON.stringify(PR);if(me){L["f"+me.id]=JSON.stringify(fav);L["p"+me.id]=JSON.stringify(pos)}};
@@ -170,11 +170,13 @@ function play(k,url,title,live,ep,im){im=im??cImg;LA=[k,url,title,live,ep,im];if
 const p=pos[k],rs=p&&!live&&p.t>20&&p.t<p.d*.95;
 $("ld").hidden=false;$("ld").firstElementChild.style.backgroundImage=im?`url('${im}')`:"";$("lt").textContent=title;$("lt2").textContent=rs?"Retomando de "+fm(p.t):"";$("rt2").hidden=true;clearTimeout(rT);rT=setTimeout(()=>$("rt2").hidden=false,9000);
 document.querySelectorAll(".vk").forEach(b=>b.hidden=live);$("sks").hidden=$("sps").hidden=live;$("sb").hidden=live;document.querySelector(".tm").hidden=live;$("pv").style.visibility=$("nt").style.visibility=(live||ep)?"visible":"hidden";
-if(hls){hls.destroy();hls=null}v.preload="auto";
-if(/\.m3u8/.test(url)&&window.Hls&&Hls.isSupported()){hls=new Hls({startLevel:0,maxBufferLength:12,backBufferLength:30,capLevelToPlayerSize:true,enableWorker:true,fragLoadingMaxRetry:3,levelLoadingMaxRetry:2,manifestLoadingMaxRetry:2});hls.on(Hls.Events.ERROR,(e,d)=>d.fatal&&perr());hls.loadSource(url);hls.attachMedia(v)}else v.src=url;
-if(rs)v.addEventListener("loadedmetadata",()=>v.currentTime=p.t,{once:true});v.playbackRate=1;$("sps").textContent="1x";v.play().catch(()=>0);
-try{$("pl").requestFullscreen&&$("pl").requestFullscreen().then(()=>screen.orientation.lock("landscape")).catch(()=>0)}catch(e){}hide()}
-function perr(){$("ld").hidden=true;clearTimeout(rT);$("er2").innerHTML="Não foi possível reproduzir.<br><br><button class='btn' onclick='retry()'>Tentar novamente</button>";$("ov").classList.remove("h")}
+v.preload="auto";const nat=!!v.canPlayType("application/vnd.apple.mpegurl"),hs2=!!(window.Hls&&Hls.isSupported());LQ=[];clearTimeout(sT3);
+if(/\.m3u8/.test(url)){if(nat&&hs2)LQ.push({u:url,m:"h"});if(live)LQ.push({u:url.replace(/\.m3u8$/,".ts"),m:"n"});load(url,nat?"n":"h")}else load(url,"n");
+if(live)sT3=setTimeout(function f(){if(!$("ld").hidden&&nextTry())sT3=setTimeout(f,8000)},8000);
+if(rs)v.addEventListener("loadedmetadata",()=>v.currentTime=p.t,{once:true});v.playbackRate=1;$("sps").textContent="1x";try{$("pl").requestFullscreen&&$("pl").requestFullscreen().then(()=>screen.orientation.lock("landscape")).catch(()=>0)}catch(e){}hide()}
+function load(u,m){if(hls){hls.destroy();hls=null}if(m=="h"&&window.Hls&&Hls.isSupported()){hls=new Hls({startLevel:0,maxBufferLength:12,backBufferLength:30,capLevelToPlayerSize:true,enableWorker:true,fragLoadingMaxRetry:3,levelLoadingMaxRetry:2,manifestLoadingMaxRetry:2});hls.on(Hls.Events.ERROR,(e,d)=>d.fatal&&perr());hls.loadSource(u);hls.attachMedia(v)}else{v.removeAttribute("src");v.src=u}v.play().catch(()=>0)}
+function nextTry(){if(!LQ.length)return false;const a=LQ.shift();$("lt2").textContent="Tentando outro formato...";load(a.u,a.m);return true}
+function perr(){if(cur&&cur.live&&nextTry())return;$("ld").hidden=true;clearTimeout(rT);$("er2").innerHTML="Não foi possível reproduzir.<br><br><button class='btn' onclick='retry()'>Tentar novamente</button>";$("ov").classList.remove("h")}
 function retry(){LA&&play(...LA)}
 async function loadEps(sid){const d=await api("get_series_info&series_id="+sid),ss=Object.keys(d.episodes||{});EPS=[].concat(...ss.map(s=>d.episodes[s].map(e=>({...e,s}))))}
 async function nav(d){if(!cur)return;if(cur.live){const it=F(cur.k),ls=D.live.s.filter(x=>x.category_id==it.category_id),i=ls.findIndex(x=>x.stream_id==it.stream_id),n=ls[(i+d+ls.length)%ls.length];if(n)play(K("live",n),`${A.h}/live/${A.u}/${A.p}/${n.stream_id}.m3u8`,nm(n),true,0,img(n));return}
@@ -188,9 +190,9 @@ function spd(){const r=[1,1.25,1.5,2,.75],n=r[(r.indexOf(v.playbackRate)+1)%5];v
 function ar(){fill=!fill;v.style.objectFit=fill?"cover":"contain";event.target.textContent=fill?"Ajustar":"Preencher";hide()}
 function rot(){$("pl").classList.toggle("rt")}
 function save(){if(cur&&!cur.live&&v.duration>60){pos[cur.k]={t:v.currentTime,d:v.duration,u:cur.u,n:cur.n,g:cur.g,e:cur.ep,s:cur.sr,a:Date.now()};sv()}}
-function closeP(fp){if(!fp)return history.back();save();v.pause();if(hls){hls.destroy();hls=null}v.removeAttribute("src");v.load();$("pl").hidden=true;clearTimeout(rT);try{screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}catch(e){}cur=null;if($("sh").hidden)show(tab);else dirty=1}
+function closeP(fp){if(!fp)return history.back();save();v.pause();if(hls){hls.destroy();hls=null}v.removeAttribute("src");v.load();$("pl").hidden=true;clearTimeout(rT);clearTimeout(sT3);try{screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}catch(e){}cur=null;if($("sh").hidden)show(tab);else dirty=1}
 v.onplay=()=>{$("pp").textContent="⏸";hide()};v.onpause=()=>{$("pp").textContent="▶";$("ov").classList.remove("h");save()};
-v.onwaiting=()=>{if($("ld").hidden)$("sp2").hidden=false};v.oncanplay=()=>$("sp2").hidden=true;v.onplaying=()=>{$("sp2").hidden=true;$("ld").hidden=true;clearTimeout(rT)};
+v.onwaiting=()=>{if($("ld").hidden)$("sp2").hidden=false};v.oncanplay=()=>$("sp2").hidden=true;v.onplaying=()=>{$("sp2").hidden=true;$("ld").hidden=true;clearTimeout(rT);clearTimeout(sT3)};
 v.onerror=perr;
 v.onended=()=>cur?.ep&&nav(1);
 v.ontimeupdate=()=>{const d=v.duration||0,p=d?v.currentTime/d*100:0;$("pg2").style.width=p+"%";$("kn").style.left=p+"%";$("ct").textContent=fm(v.currentTime);$("du").textContent=d&&isFinite(d)?fm(d):"AO VIVO";if(v.buffered.length)$("bf").style.width=v.buffered.end(v.buffered.length-1)/d*100+"%";if(Date.now()-lt>8000){lt=Date.now();save()}};
@@ -199,5 +201,6 @@ $("pl").addEventListener("click",e=>{if(e.target==$("pl")||e.target==v||e.target
 const sb=$("sb");let dr=false;const sc=e=>{const r=sb.getBoundingClientRect(),rt=$("pl").classList.contains("rt"),p=rt?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;if(v.duration&&isFinite(v.duration))v.currentTime=Math.min(1,Math.max(0,p))*v.duration};
 sb.onpointerdown=e=>{dr=true;sb.setPointerCapture(e.pointerId);sc(e)};sb.onpointermove=e=>dr&&sc(e);sb.onpointerup=()=>{dr=false;hide()};
 screen.orientation&&screen.orientation.addEventListener&&0;
+(function(){const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(P&&P.addListener)P.addListener("backButton",()=>{if(LY.length)history.back();else P.exitApp()})})();
 boot();
 </script></body></html>
